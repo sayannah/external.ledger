@@ -1,0 +1,9 @@
+services:
+  external-ledger:
+    build: .
+    container_name: external-ledger
+    ports:
+      - "6002:6002"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    restart: always

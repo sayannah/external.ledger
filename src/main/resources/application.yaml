@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: external.ledger
+  websocket:
+    path: /mock-ws
+server:
+  port: 6002
