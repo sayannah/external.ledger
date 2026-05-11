@@ -5,7 +5,6 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-import java.io.IOException;
 import java.util.Random;
 
 @Component
@@ -14,12 +13,7 @@ public class MockWsServer extends TextWebSocketHandler {
     private final Random random = new Random();
 
     @Override
-    public void afterConnectionEstablished(WebSocketSession session) {
-        System.out.println("Mock System B: client connected");
-    }
-
-    @Override
-    public void handleTextMessage(WebSocketSession session, TextMessage message) throws IOException {
+    public void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         String incoming = message.getPayload();
         System.out.println("Mock System B received: " + incoming);
 
@@ -30,34 +24,26 @@ public class MockWsServer extends TextWebSocketHandler {
             return;
         }
 
-        String txId = extract("transactionId", incoming);
+        String txId = JsonUtils.extractField(incoming, "transactionId");
 
         String status;
         double r = random.nextDouble();
         if (r < 0.05) {
             status = "ERR_BUSY";
-        } else if (r < 0.80) {
+        } else if (r < 0.85) {
             status = "SUCCESS";
         } else {
             status = "FAILED";
         }
 
-        String reply = """
-        {
-          "transactionId": "%s",
-          "status": "%s"
-        }
-        """.formatted(txId, status);
+        String response = """
+            {
+              "transactionId": "%s",
+              "status": "%s"
+            }
+            """.formatted(txId, status);
 
-        System.out.println("Mock System B sending: " + reply);
-        session.sendMessage(new TextMessage(reply));
-    }
-
-    private String extract(String field, String json) {
-        int idx = json.indexOf(field);
-        if (idx == -1) return null;
-        int start = json.indexOf("\"", idx + field.length() + 2) + 1;
-        int end = json.indexOf("\"", start);
-        return json.substring(start, end);
+        session.sendMessage(new TextMessage(response));
+        System.out.println("Mock System B sending: " + response);
     }
 }
